@@ -1,0 +1,1312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Space Health Log - Comprehensive Health Management</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #10b981;
+            --accent-color: #8b5cf6;
+            --danger-color: #ef4444;
+            --warning-color: #f59e0b;
+            --dark-bg: #1e293b;
+            --light-bg: #f1f5f9;
+            --card-bg: #ffffff;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --border-color: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: var(--text-primary);
+        }
+
+        /* Header Styles */
+        .app-header {
+            background: var(--card-bg);
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .logo i {
+            font-size: 2rem;
+            color: var(--accent-color);
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-menu a {
+            text-decoration: none;
+            color: var(--text-secondary);
+            font-weight: 500;
+            transition: color 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-menu a:hover, .nav-menu a.active {
+            color: var(--primary-color);
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .notification-btn {
+            position: relative;
+            background: none;
+            border: none;
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 0.5rem;
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: 0;
+            right: 0;
+            background: var(--danger-color);
+            color: white;
+            font-size: 0.7rem;
+            padding: 0.15rem 0.4rem;
+            border-radius: 50%;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* Main Container */
+        .app-container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        /* Dashboard Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Card Styles */
+        .card {
+            background: var(--card-bg);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: var(--shadow-lg);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .card-title i {
+            color: var(--primary-color);
+            font-size: 1.5rem;
+        }
+
+        .card.medical .card-title i { color: var(--primary-color); }
+        .card.medication .card-title i { color: var(--secondary-color); }
+        .card.wellness .card-title i { color: var(--accent-color); }
+        .card.appointments .card-title i { color: var(--warning-color); }
+
+        /* Feature List */
+        .feature-list {
+            list-style: none;
+        }
+
+        .feature-item {
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            background: var(--light-bg);
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-left: 4px solid transparent;
+        }
+
+        .feature-item:hover {
+            background: #e0e7ff;
+            border-left-color: var(--primary-color);
+            transform: translateX(5px);
+        }
+
+        .feature-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .feature-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .feature-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-color);
+            font-size: 1.1rem;
+        }
+
+        .feature-name {
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .feature-count {
+            background: var(--primary-color);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 1rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        /* Quick Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .stat-item {
+            background: var(--light-bg);
+            padding: 1rem;
+            border-radius: 0.5rem;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.75rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-top: 0.25rem;
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1d4ed8;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: var(--primary-color);
+            border: 2px solid var(--primary-color);
+        }
+
+        .btn-secondary:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-success {
+            background: var(--secondary-color);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 1rem;
+            padding: 2rem;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .close-btn:hover {
+            background: var(--light-bg);
+            color: var(--danger-color);
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .form-input,
+        .form-select,
+        .form-textarea {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid var(--border-color);
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+            font-family: inherit;
+        }
+
+        .form-input:focus,
+        .form-select:focus,
+        .form-textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header-content {
+                padding: 1rem;
+            }
+
+            .nav-menu {
+                display: none;
+            }
+
+            .app-container {
+                padding: 0 1rem;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Welcome Section */
+        .welcome-section {
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            color: white;
+            padding: 2rem;
+            border-radius: 1rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .welcome-title {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .welcome-subtitle {
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            margin-top: 1rem;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .progress-bar {
+            height: 10px;
+            background: var(--light-bg);
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--secondary-color), var(--primary-color));
+            transition: width 0.3s;
+        }
+
+        /* Activity Timeline */
+        .timeline {
+            position: relative;
+            padding-left: 2rem;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 0.5rem;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--border-color);
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-bottom: 1.5rem;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -1.6rem;
+            top: 0.25rem;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            border: 3px solid white;
+            box-shadow: 0 0 0 2px var(--primary-color);
+        }
+
+        .timeline-time {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.25rem;
+        }
+
+        .timeline-content {
+            background: var(--light-bg);
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+        }
+
+        /* Uganda Flag Colors Accent */
+        .uganda-accent {
+            background: linear-gradient(90deg, #000 33%, #fc0 33%, #fc0 66%, #d00 66%);
+            height: 4px;
+            border-radius: 2px;
+            margin-top: 0.5rem;
+        }
+
+        /* Health Metrics */
+        .metric-card {
+            background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+            padding: 1rem;
+            border-radius: 0.75rem;
+            margin-bottom: 1rem;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .metric-title {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.25rem;
+        }
+
+        .metric-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--text-primary);
+        }
+
+        .metric-trend {
+            font-size: 0.85rem;
+            margin-top: 0.25rem;
+        }
+
+        .trend-up {
+            color: var(--secondary-color);
+        }
+
+        .trend-down {
+            color: var(--danger-color);
+        }
+
+        /* Footer */
+        .app-footer {
+            background: var(--dark-bg);
+            color: white;
+            text-align: center;
+            padding: 2rem;
+            margin-top: 3rem;
+        }
+
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .footer-links a {
+            color: #94a3b8;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer-links a:hover {
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="app-header">
+        <div class="header-content">
+            <div class="logo">
+                <i class="fas fa-satellite-dish"></i>
+                <span>Space Health Log</span>
+            </div>
+            <nav>
+                <ul class="nav-menu">
+                    <li><a href="#" class="active"><i class="fas fa-home"></i> Dashboard</a></li>
+                    <li><a href="#medical"><i class="fas fa-heartbeat"></i> Medical Records</a></li>
+                    <li><a href="#medication"><i class="fas fa-pills"></i> Medications</a></li>
+                    <li><a href="#wellness"><i class="fas fa-running"></i> Wellness</a></li>
+                    <li><a href="#appointments"><i class="fas fa-calendar-alt"></i> Appointments</a></li>
+                </ul>
+            </nav>
+            <div class="user-profile">
+                <button class="notification-btn">
+                    <i class="fas fa-bell"></i>
+                    <span class="notification-badge">3</span>
+                </button>
+                <div class="avatar">JD</div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="app-container">
+        <!-- Welcome Section -->
+        <div class="welcome-section">
+            <h1 class="welcome-title">Welcome back, John! 👋</h1>
+            <p class="welcome-subtitle">Your comprehensive health management system for Uganda</p>
+            <div class="uganda-accent"></div>
+        </div>
+
+        <!-- Dashboard Grid -->
+        <div class="dashboard-grid">
+            <!-- Core Medical Records -->
+            <div class="card medical" id="medical">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <i class="fas fa-file-medical-alt"></i>
+                        Core Medical Records
+                    </h2>
+                    <span class="feature-count">6</span>
+                </div>
+                <ul class="feature-list">
+                    <li class="feature-item" onclick="openModal('medicalHistory')">
+                        <div class="feature-info">
+                            <div class="feature-icon">
+                                <i class="fas fa-history"></i>
+                            </div>
+                            <span class="feature-name">Medical History</span>
+                        </div>
+                        <i class="fas fa-chevron-right" style="color: var(--text-secondary);"></i>
+                    </li>
+                    <li class="feature-item" onclick="openModal('labResults')">
+                        <div class="feature-info">
+                            <div class="feature-icon">
+                                <i class="fas fa-flask"></i>
+                            </div>
+                            <span class="feature-name">Lab Results & Imaging</span>
+                        </div>
+                        <i class="fas fa-chevron-right" style="color: var(--text-secondary);"></i>
+                    </li>
+                    <li class="feature-item" onclick="openModal('vaccination')">
+                        <div class="feature-info">
+                            <div class="feature-icon">
+                                <i class="fas fa-syringe"></i>
+                            </div>
+                            <span class="feature-name">Vaccination Records</span>
+                        </div>
+                        <i class="fas fa-chevron-right" style="color: var(--text-secondary);"></i>
+                    </li>
+                    <li class="feature-item" onclick="openModal('allergies')">
+                        <div class="feature-info">
+                            <div class="feature-icon">
+                                <i class="fas fa-exclamation-triangle"></i>
+                            </div>
+                            <span class="feature-name">Allergies & Sensitivities</span>
+                        </div>
+                        <i class="fas fa-chevron-right" style="color: var(--text-secondary);"></i>
+                    </li>
+                    <li class="feature-item" onclick="openModal('familyHistory')">
+                        <div class="feature-info">
+                            <div class="feature-icon">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <span class="feature-name">Family Medical History</span>
+                        </div>
+                        <i class="fas fa-chevron-right" style="color: var(--text-secondary);"></i>
+                    </li>
+                    <li class="feature-item" onclick="openModal('documentVault')">
+                        <div class="feature-info">
+                            <div class="feature-icon">
+                                <i class="fas fa-folder-open"></i>
+                            </div>
+                            <span class="feature-name">Document Vault</span>
+                        </div>
+                        <i class="fas fa-chevron-right" style="color: var(--text-secondary);"></i>
+                    </li>
+                </ul>
+                <div class="action-buttons">
+                    <button class="btn btn-primary" onclick="openModal('addMedicalRecord')">
+                        <i class="fas fa-plus"></i> Add Record
+                    </button>
+                    <button class="btn btn-secondary" onclick="exportRecords()">
+                        <i class="fas fa-download"></i> Export
+                    </button>
+                </div>
+            </div>
+
+            <!-- Medication Management -->
+            <div class="card medication" id="medication">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <i class="fas fa-pills"></i>
+                        Medication Management
+                    </h2>
+                    <span class="feature-count">4</span>
+                </div>
+                <ul class="feature-list">
+                    <li class="feature-item" onclick="openModal('activeMeds')">
+                        <div class="feature-info">
+                            <div class="feature-icon">
+                                <i class="fas fa-list-alt"></i>
+                            </div>
+                            <span class="feature-name">Active Medication List</span>
+                        </div>
+                        <span class="feature-count" style="background: var(--secondary-color);">5</span>
+                    </li>
+                    <li class="feature-item" onclick="openModal('prescriptionRefills')">
+                        <div class="feature-info">
+                            <div class="feature-icon">
+                                <i class="fas fa-redo"></i>
+                            </div>
+                            <span class="feature-name">Prescription Refills</span>
+                        </div>
+                        <i class="fas fa-chevron-right" style="color: var(--text-secondary);"></i>
+                    </li>
+                    <li class="feature-item" onclick="openModal('adherenceTracking')">
+                        <div class="feature-info">
+                            <div class="feature-icon">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                            <span class="feature-name">Adherence Tracking</span>
+                        </div>
+                        <i class="fas fa-chevron-right" style="color: var(--text-secondary);"></i>
+                    </li>
+                    <li class="feature-item" onclick="openModal('drugInteraction')">
+                        <div class="feature-info">
+                            <div class="feature-icon">
+                                <i class="fas fa-exchange-alt"></i>
+                            </div>
+                            <span class="feature-name">Drug Interaction Checker</span>
+                        </div>
+                        <i class="fas fa-chevron-right" style="color: var(--text-secondary);"></i>
+                    </li>
+                </ul>
+                <div class="progress-container">
+                    <div class="progress-label">
+                        <span>Medication Adherence</span>
+                        <span>85%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 85%"></div>
+                    </div>
+                </div>
+                <div class="action-buttons">
+                    <button class="btn btn-success" onclick="openModal('addMedication')">
+                        <i class="fas fa-plus"></i> Add Medication
+                    </button>
+                    <button class="btn btn-primary" onclick="setReminder()">
+                        <i class="fas fa-bell"></i> Set Reminder
+                    </button>
+                </div>
+            </div>
+
+            <!-- Daily Health & Wellness -->
+            <div class="card wellness" id="wellness">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <i class="fas fa-heartbeat"></i>
+                        Daily Health & Wellness
+                    </h2>
+                    <span class="feature-count">5</span>
+                </div>
+                <ul class="feature-list">
+                    <li class="feature-item" onclick="openModal('vitalsLog')">
+                        <div class="feature-info">
+                            <div class="feature-icon">
+                                <i class="fas fa-tachometer-alt"></i>
+                            </div>
+                            <span class="feature-name">Vitals Log</span>
+                        </div>
+                        <i class="fas fa-chevron-right" style="color: var(--text-secondary);"></i>
+                    </li>
+                    <li class="feature-item" onclick="openModal('symptomDiary')">
+                        <div class="feature-info">
+                            <div class="feature-icon">
+                                <i class="fas fa-clipboard-list"></i>
+                            </div>
+                            <span class="feature-name">Symptom Diary</span>
+                        </div>
+                        <i class="fas fa-chevron-right" style="color: var(--text-secondary);"></i>
+                    </li>
+                    <li class="feature-item" onclick="openModal('wearableIntegration')">
+                        <div class="feature-info">
+                            <div class="feature-icon">
+                                <i class="fas fa-watch"></i>
+                            </div>
+                            <span class="feature-name">Wearable Integration</span>
+                        </div>
+                        <i class="fas fa-chevron-right" style="color: var(--text-secondary);"></i>
+                    </li>
+                    <li class="feature-item" onclick="openModal('mentalHealth')">
+                        <div class="feature-info">
+                            <div class="feature-icon">
+                                <i class="fas fa-brain"></i>
+                            </div>
+                            <span class="feature-name">Mental Health & Mood</span>
+                        </div>
+                        <i class="fas fa-chevron-right" style="color: var(--text-secondary);"></i>
+                    </li>
+                    <li class="feature-item" onclick="openModal('dietHydration')">
+                        <div class="feature-info">
+                            <div class="feature-icon">
+                                <i class="fas fa-glass-water"></i>
+                            </div>
+                            <span class="feature-name">Diet & Hydration Log</span>
+                        </div>
+                        <i class="fas fa-chevron-right" style="color: var(--text-secondary);"></i>
+                    </li>
+                </ul>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-value">7.5</div>
+                        <div class="stat-label">Hours Sleep</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">8,432</div>
+                        <div class="stat-label">Steps Today</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">120/80</div>
+                        <div class="stat-label">Blood Pressure</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">6</div>
+                        <div class="stat-label">Glasses Water</div>
+                    </div>
+                </div>
+                <div class="action-buttons">
+                    <button class="btn btn-primary" onclick="openModal('logVitals')">
+                        <i class="fas fa-plus"></i> Log Vitals
+                    </button>
+                    <button class="btn btn-secondary" onclick="syncWearable()">
+                        <i class="fas fa-sync"></i> Sync Device
+                    </button>
+                </div>
+            </div>
+
+            <!-- Appointments & Telehealth -->
+            <div class="card appointments" id="appointments">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <i class="fas fa-calendar-check"></i>
+                        Appointments & Telehealth
+                    </h2>
+                    <span class="feature-count">4</span>
+                </div>
+                <ul class="feature-list">
+                    <li class="feature-item" onclick="openModal('appointmentScheduler')">
+                        <div class="feature-info">
+                            <div class="feature-icon">
+                                <i class="fas fa-calendar-plus"></i>
+                            </div>
+                            <span class="feature-name">Appointment Scheduler</span>
+                        </div>
+                        <i class="fas fa-chevron-right" style="color: var(--text-secondary);"></i>
+                    </li>
+                    <li class="feature-item" onclick="openModal('automatedReminders')">
+                        <div class="feature-info">
+                            <div class="feature-icon">
+                                <i class="fas fa-bell"></i>
+                            </div>
+                            <span class="feature-name">Automated Reminders</span>
+                        </div>
+                        <i class="fas fa-chevron-right" style="color: var(--text-secondary);"></i>
+                    </li>
+                    <li class="feature-item" onclick="openModal('telehealthIntegration')">
+                        <div class="feature-info">
+                            <div class="feature-icon">
+                                <i class="fas fa-video"></i>
+                            </div>
+                            <span class="feature-name">Telehealth Integration</span>
+                        </div>
+                        <i class="fas fa-chevron-right" style="color: var(--text-secondary);"></i>
+                    </li>
+                    <li class="feature-item" onclick="openModal('preVisitQuestionnaire')">
+                        <div class="feature-info">
+                            <div class="feature-icon">
+                                <i class="fas fa-question-circle"></i>
+                            </div>
+                            <span class="feature-name">Pre-Visit Questionnaires</span>
+                        </div>
+                        <i class="fas fa-chevron-right" style="color: var(--text-secondary);"></i>
+                    </li>
+                </ul>
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-time">Today, 2:00 PM</div>
+                        <div class="timeline-content">
+                            <strong>Dr. Sarah Namugga</strong><br>
+                            <small>General Checkup - Mulago Hospital</small>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-time">Tomorrow, 10:00 AM</div>
+                        <div class="timeline-content">
+                            <strong>Dr. James Okello</strong><br>
+                            <small>Cardiology Consultation</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="action-buttons">
+                    <button class="btn btn-primary" onclick="openModal('bookAppointment')">
+                        <i class="fas fa-plus"></i> Book Appointment
+                    </button>
+                    <button class="btn btn-success" onclick="startTelehealth()">
+                        <i class="fas fa-video"></i> Video Call
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Health Metrics Section -->
+        <div class="dashboard-grid">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <i class="fas fa-chart-line"></i>
+                        Health Metrics Overview
+                    </h2>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-title">Blood Pressure</div>
+                    <div class="metric-value">120/80 mmHg</div>
+                    <div class="metric-trend trend-up">
+                        <i class="fas fa-arrow-down"></i> Normal range
+                    </div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-title">Heart Rate</div>
+                    <div class="metric-value">72 bpm</div>
+                    <div class="metric-trend trend-up">
+                        <i class="fas fa-check"></i> Resting heart rate
+                    </div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-title">Blood Sugar</div>
+                    <div class="metric-value">95 mg/dL</div>
+                    <div class="metric-trend trend-up">
+                        <i class="fas fa-check"></i> Fasting glucose normal
+                    </div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-title">BMI</div>
+                    <div class="metric-value">24.5</div>
+                    <div class="metric-trend trend-up">
+                        <i class="fas fa-check"></i> Healthy weight
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <i class="fas fa-info-circle"></i>
+                        Quick Actions
+                    </h2>
+                </div>
+                <div class="action-buttons" style="flex-direction: column;">
+                    <button class="btn btn-primary" style="justify-content: flex-start;" onclick="emergencyContact()">
+                        <i class="fas fa-phone-alt"></i> Emergency Contact
+                    </button>
+                    <button class="btn btn-secondary" style="justify-content: flex-start;" onclick="findNearestClinic()">
+                        <i class="fas fa-map-marker-alt"></i> Find Nearest Clinic
+                    </button>
+                    <button class="btn btn-success" style="justify-content: flex-start;" onclick="pharmacyLocator()">
+                        <i class="fas fa-prescription-bottle-alt"></i> Locate Pharmacy
+                    </button>
+                    <button class="btn btn-primary" style="justify-content: flex-start;" onclick="healthTips()">
+                        <i class="fas fa-lightbulb"></i> Health Tips
+                    </button>
+                    <button class="btn btn-secondary" style="justify-content: flex-start;" onclick="shareRecords()">
+                        <i class="fas fa-share-alt"></i> Share Records
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for Forms -->
+    <div class="modal" id="featureModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modalTitle">Feature Title</h3>
+                <button class="close-btn" onclick="closeModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div id="modalBody">
+                <!-- Dynamic content will be inserted here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+        <div class="footer-content">
+            <div class="footer-links">
+                <a href="#"><i class="fas fa-shield-alt"></i> Privacy Policy</a>
+                <a href="#"><i class="fas fa-file-contract"></i> Terms of Service</a>
+                <a href="#"><i class="fas fa-headset"></i> Support</a>
+                <a href="#"><i class="fas fa-info-circle"></i> About</a>
+            </div>
+            <p>&copy; 2026 Space Health Log - Uganda. All rights reserved.</p>
+            <p style="margin-top: 0.5rem; opacity: 0.8;">
+                <i class="fas fa-map-marker-alt"></i> Serving healthcare needs across Uganda
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        // Modal Functions
+        function openModal(feature) {
+            const modal = document.getElementById('featureModal');
+            const modalTitle = document.getElementById('modalTitle');
+            const modalBody = document.getElementById('modalBody');
+            
+            const featureTitles = {
+                'medicalHistory': 'Medical History',
+                'labResults': 'Lab Results & Imaging',
+                'vaccination': 'Vaccination Records',
+                'allergies': 'Allergies & Sensitivities',
+                'familyHistory': 'Family Medical History',
+                'documentVault': 'Document Vault',
+                'activeMeds': 'Active Medication List',
+                'prescriptionRefills': 'Prescription Refills',
+                'adherenceTracking': 'Adherence Tracking',
+                'drugInteraction': 'Drug Interaction Checker',
+                'vitalsLog': 'Vitals Log',
+                'symptomDiary': 'Symptom Diary',
+                'wearableIntegration': 'Wearable Integration',
+                'mentalHealth': 'Mental Health & Mood Tracking',
+                'dietHydration': 'Diet & Hydration Log',
+                'appointmentScheduler': 'Appointment Scheduler',
+                'automatedReminders': 'Automated Reminders',
+                'telehealthIntegration': 'Telehealth Integration',
+                'preVisitQuestionnaire': 'Pre-Visit Questionnaires',
+                'addMedicalRecord': 'Add Medical Record',
+                'addMedication': 'Add Medication',
+                'logVitals': 'Log Vitals',
+                'bookAppointment': 'Book Appointment'
+            };
+            
+            modalTitle.textContent = featureTitles[feature] || 'Feature';
+            
+            // Generate form content based on feature
+            modalBody.innerHTML = generateFormContent(feature);
+            
+            modal.classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('featureModal').classList.remove('active');
+        }
+
+        function generateFormContent(feature) {
+            const forms = {
+                'medicalHistory': `
+                    <form>
+                        <div class="form-group">
+                            <label class="form-label">Condition/Diagnosis</label>
+                            <input type="text" class="form-input" placeholder="Enter medical condition">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Date of Diagnosis</label>
+                            <input type="date" class="form-input">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Treating Physician</label>
+                            <input type="text" class="form-input" placeholder="Doctor's name">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Notes</label>
+                            <textarea class="form-textarea" placeholder="Additional details"></textarea>
+                        </div>
+                        <button type="button" class="btn btn-primary" onclick="saveData()">
+                            <i class="fas fa-save"></i> Save Record
+                        </button>
+                    </form>
+                `,
+                'vitalsLog': `
+                    <form>
+                        <div class="form-group">
+                            <label class="form-label">Blood Pressure (mmHg)</label>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                                <input type="number" class="form-input" placeholder="Systolic">
+                                <input type="number" class="form-input" placeholder="Diastolic">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Heart Rate (bpm)</label>
+                            <input type="number" class="form-input" placeholder="Heart rate">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Temperature (°C)</label>
+                            <input type="number" step="0.1" class="form-input" placeholder="Temperature">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Weight (kg)</label>
+                            <input type="number" step="0.1" class="form-input" placeholder="Weight">
+                        </div>
+                        <button type="button" class="btn btn-primary" onclick="saveData()">
+                            <i class="fas fa-save"></i> Log Vitals
+                        </button>
+                    </form>
+                `,
+                'addMedication': `
+                    <form>
+                        <div class="form-group">
+                            <label class="form-label">Medication Name</label>
+                            <input type="text" class="form-input" placeholder="e.g., Paracetamol">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Dosage</label>
+                            <input type="text" class="form-input" placeholder="e.g., 500mg">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Frequency</label>
+                            <select class="form-select">
+                                <option>Once daily</option>
+                                <option>Twice daily</option>
+                                <option>Three times daily</option>
+                                <option>Four times daily</option>
+                                <option>As needed</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Duration</label>
+                            <input type="text" class="form-input" placeholder="e.g., 7 days">
+                        </div>
+                        <button type="button" class="btn btn-success" onclick="saveData()">
+                            <i class="fas fa-plus"></i> Add Medication
+                        </button>
+                    </form>
+                `,
+                'bookAppointment': `
+                    <form>
+                        <div class="form-group">
+                            <label class="form-label">Healthcare Provider</label>
+                            <input type="text" class="form-input" placeholder="Doctor/Clinic name">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Appointment Type</label>
+                            <select class="form-select">
+                                <option>General Checkup</option>
+                                <option>Specialist Consultation</option>
+                                <option>Follow-up Visit</option>
+                                <option>Lab Test</option>
+                                <option>Telehealth Visit</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Preferred Date</label>
+                            <input type="date" class="form-input">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Preferred Time</label>
+                            <input type="time" class="form-input">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Notes</label>
+                            <textarea class="form-textarea" placeholder="Reason for visit"></textarea>
+                        </div>
+                        <button type="button" class="btn btn-primary" onclick="saveData()">
+                            <i class="fas fa-calendar-check"></i> Book Appointment
+                        </button>
+                    </form>
+                `
+            };
+            
+            return forms[feature] || `
+                <p>This feature is coming soon. Stay tuned for updates!</p>
+                <button class="btn btn-primary" onclick="closeModal()" style="margin-top: 1rem;">
+                    <i class="fas fa-times"></i> Close
+                </button>
+            `;
+        }
+
+        function saveData() {
+            alert('Data saved successfully!');
+            closeModal();
+        }
+
+        function exportRecords() {
+            alert('Exporting your medical records...');
+        }
+
+        function setReminder() {
+            alert('Setting medication reminder...');
+        }
+
+        function syncWearable() {
+            alert('Syncing with wearable device...');
+        }
+
+        function startTelehealth() {
+            alert('Starting telehealth session...');
+        }
+
+        function emergencyContact() {
+            alert('Dialing emergency contact...');
+        }
+
+        function findNearestClinic() {
+            alert('Finding nearest healthcare facilities...');
+        }
+
+        function pharmacyLocator() {
+            alert('Locating nearby pharmacies...');
+        }
+
+        function healthTips() {
+            alert('Loading personalized health tips...');
+        }
+
+        function shareRecords() {
+            alert('Sharing medical records securely...');
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('featureModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+
+        // Smooth scroll for navigation
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Update notification count
+        function updateNotificationCount() {
+            const badge = document.querySelector('.notification-badge');
+            let count = parseInt(badge.textContent);
+            if (count > 0) {
+                badge.textContent = count - 1;
+                if (count - 1 === 0) {
+                    badge.style.display = 'none';
+                }
+            }
+        }
+
+        // Simulate real-time updates
+        setInterval(() => {
+            // This would normally fetch real data from a backend
+            console.log('Checking for health updates...');
+        }, 30000); // Every 30 seconds
+    </script>
+</body>
+</html>
